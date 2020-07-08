@@ -105,6 +105,45 @@ But in order to allow such change happen the change must be authenticated AND au
 
 In order for LWM2M Service (or by EST service) to issue certificate there must be Intermediate CA (or Root CA) under LWM2M Service's control that allows (automated) issuance of LWM2M service specific device certificates.
 
+Only certificates issued by LWM2M Service's Root CA should be trusted by LWM2M Server to make security configuration for LWM2M Server simple. This also enables same service specific device certificate to be used for other protocols than LWM2M in service provider's suite of protocols with same simple rules. This switching from manufacturer specific device certificate to service specific device certificate enables service provider to limit manufacturer influence only to bootstrapping phase.
+
+As an example if device first connects to LWM2M service then it could be configured to connect to MQTT service with exactly same credentials and it could implicitly be trusted to connect as service specific device certificate is trusted and is guaranteed to have unique identity.
+
+If device is in EST security mode it will need to connect back to EST server for re-issuance before previously issued certificate expires.
+
+If device is in Certificate security mode it will need to perform again LWM2M bootstrapping sequence.
+
+## Bootstrapping server's certificate and its issuers
+
+Root CA for bootstrapping server needs to be known by device before device is making connection so that it can be verified.
+
+When device connects to LWM2M Bootstrap server using (D)TLS bootstrap server is sending its own TLS Server Certificate AND Intermediate CA certificates. Root CA is not sent as it needs to be know by client.
+
+In order for device to know Bootstrapping Root CA:
+- it could be part for firmware image
+- it could be programmed during device manufacturing
+- ít could be configured in the field for the device
+
+As EST service is on same CoAP service as LWM2M, Bootstrapping Root CA is also used to verify CoAP-EST service connection.
+
+Bootstrapping Root CA MUST be very long term certificate so that if devices reconnect later on back to bootstrapping service they can still verify its authenticity.
+
+## LWM2M server's certificate and its issuers
+
+During LWM2M Bootstrapping phase it is possible to specify what Root CA should be used to verify LWM2M Server certificate or even actual LWM2M Server Certificate. Thou probably the Root CA would be better to be configured so that renewing LWM2M Server certificate would be a bit easier process as Root CA's change less often.
+
+When using EST security mode also EST server can provide additional Root CA's that should be trusted.
+
+It is possible to change LWM2M Server Certificate to under different Root CA as if there is failure in verification device will connect back to LWM2M Bootstrapping server.
+
+Should the LWM2M server certificate expire device will connect back to LWM2M Bootstrapping server.
+
+If LWM2M sever's certificate is renewed AND if whole LWM2M Server certificate was specified in Security Object device will connect back to LWM2M Bootstrapping server to get new LWM2M Server Certificate.
+
+If LWM2M server's certificate is renewed AND Root CA was specified in Security Object (or other trust anchor store) device will just make fresh connection (especially if re-keyed) and continue using LWM2M server without a need to do again LWM2M Bootsrapping.
+
+# Device authentication and authorization
+
 In LWM2M CoAP-DTSL connection from device during LWM2M bootstrapping is terminated on LWM2M Bootstrapping server. This is important aspect when considering who is authenticating and providing authorization. CoAP-EST specification supports this mode (6. HTTPS-CoAPS Registrar) but requires that CoAP service must be able to authenticate and authorize the request.
 
 When device is connecting with previously issued certificate (eg. for renewing certificate) this is easy as identifiers would be exactly the same.
