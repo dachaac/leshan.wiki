@@ -146,7 +146,7 @@ If LWM2M server's certificate is renewed AND Root CA was specified in Security O
 
 In LWM2M CoAP-DTSL connection from device during LWM2M bootstrapping is terminated on LWM2M Bootstrapping server. This is important aspect when considering who is authenticating and providing authorization. CoAP-EST specification supports this mode (6. HTTPS-CoAPS Registrar) but requires that CoAP service must be able to authenticate and authorize the request.
 
-When device is connecting with previously issued certificate (eg. for renewing certificate) this is easy as identifiers would be exactly the same.
+When device is connecting with previously issued certificate (eg. for renewing certificate) this is easy as identifiers would be exactly the same and can be trusted.
 
 But when doing initial authentication this gets more complicated. Different device manufacturers will most likely create different kind of certificates AND they are issued under different Root CA's (their own Private Root CA most likely).
 
