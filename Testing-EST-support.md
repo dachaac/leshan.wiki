@@ -53,7 +53,7 @@ CoAP server is also functional but that is not actually needed with Leshan as st
 
 ## Starting libest
 
-Contents of runserver.sh
+Contents of start.sh:
 ```bash
 #!/bin/bash
 
