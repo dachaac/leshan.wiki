@@ -33,6 +33,10 @@ make
 make install DESTDIR=$(realpath ../libest-dist)
 cd ..
 echo "* Done"
+
+echo "* Copying default configs..."
+mkdir libest-dist/usr/local/est/etc
+cp libest/example/server/passwd.srpv libest-dist/usr/local/est/etc/
 ```
 
 After this build binaries can be found from `libest-dist` directory.
@@ -46,3 +50,22 @@ LD_LIBRARY_PATH=$(realpath libest-dist/usr/local/est/lib/) libest-dist/usr/local
 If you want to debug with `wireshark` set `SSLKEYLOGFILE` environment variable to define SSL key log file and configure that in `wireshark`.
 
 CoAP server is also functional but that is not actually needed with Leshan as standard HTTPS EST should be used. CoAP server was used during implementation to verify that it is functionally equivalent vs. Leshan's CoAP-EST<->EST proxy.
+
+## Starting libest
+
+Contents of runserver.sh
+```bash
+#!/bin/bash
+
+export EST_TRUSTED_CERTS=/home/chaac/lwm2m/leshan-server-trust-store.pem
+export EST_CACERTS_RESP=/home/chaac/lwm2m/est-ca/cacerts.pem
+export EST_OPENSSL_CACONFIG=/home/chaac/lwm2m/est-ca/openssl.cnf
+export EST_CSR_ATTR="MGwGBysGAQEBARYwIgYDiDcBMRsTGVBhcnNlIFNFVCBhcyAyLjk5OS4xIGRhdGEwJwYDiDcCMSAGA4g3AxMZUGFyc2UgU0VUIGFzIDIuOTk5LjIgZGF0YQYJKyQDAwIIAQELBglghkgBZQMEAgI="
+
+export TLS_SERVER_CERT=/home/chaac/lwm2m/leshan-server-bundle.crt
+export TLS_SERVER_KEY=/home/chaac/lwm2m/leshan-server-key.pem.nopassword
+
+# export SSLKEYLOGFILE=./ssl-key.log
+
+LD_LIBRARY_PATH=$(realpath libest-dist/usr/local/est/lib/) libest-dist/usr/local/est/bin/estserver -c ${TLS_SERVER_CERT} -k ${TLS_SERVER_KEY} -r estrealm --srp llibest-dist/usr/local/est/etc/passwd.srpv -v
+```
