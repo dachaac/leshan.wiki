@@ -8,6 +8,30 @@ In order to test out EST support there needs to be some test infra available.
 
 Cisco's libest provides example implementation for EST server and for CoAP-EST.
 
+### Simple setup for Leshan testing
+
+```bash
+#!/bin/bash
+set -eux
+
+echo "* Checking out libest with modifications for leshan testing..."
+git clone -b leshan https://github.com/dachaac/libest.git
+
+echo "* Building libest..."
+cd libest
+./configure --disable-safec
+make
+make install DESTDIR=$(realpath ../libest-dist)
+cd ..
+echo "* Done"
+
+echo "* Copying default configs..."
+mkdir libest-dist/usr/local/est/etc
+cp libest/example/server/passwd.srpv libest-dist/usr/local/est/etc/
+```
+
+### Compiling with CoAP support
+
 Cisco's has made some changes to libcoap making compiling it a bit awkward those are available now in git repo to make life a bit easier.
 
 ```bash
@@ -41,6 +65,10 @@ mkdir libest-dist/usr/local/est/etc
 cp libest/example/server/passwd.srpv libest-dist/usr/local/est/etc/
 ```
 
+CoAP server is functional but that is not actually needed with Leshan as standard HTTPS EST should be used. CoAP server was used during implementation to verify that it is functionally equivalent vs. Leshan's CoAP-EST<->EST proxy.
+
+### Starting estserver
+
 After this build binaries can be found from `libest-dist` directory.
 
 To start `estserver` binary from `libest-dist` folder one can utilize `LD_LIBRARY_PATH` or install them in system somewhere where it can be found (change `DESTDIR` above and install as root).
@@ -49,9 +77,9 @@ To start `estserver` binary from `libest-dist` folder one can utilize `LD_LIBRAR
 LD_LIBRARY_PATH=$(realpath libest-dist/usr/local/est/lib/) libest-dist/usr/local/est/bin/estserver --help
 ```
 
-If you want to debug with `wireshark` set `SSLKEYLOGFILE` environment variable to define SSL key log file and configure that in `wireshark`.
+### Debugging TLS
 
-CoAP server is also functional but that is not actually needed with Leshan as standard HTTPS EST should be used. CoAP server was used during implementation to verify that it is functionally equivalent vs. Leshan's CoAP-EST<->EST proxy.
+If you want to debug with `wireshark` set `SSLKEYLOGFILE` environment variable to define SSL key log file and configure that in `wireshark`.
 
 ## Setting up test CA's
 
@@ -89,5 +117,17 @@ export SRP_FILE=libest-dist/usr/local/est/etc/passwd.srpv
 
 # export SSLKEYLOGFILE=./libest-ssl-key.log
 
+echo "Starting libest is on https://localhost:8085/ ..."
 LD_LIBRARY_PATH=$(realpath libest-dist/usr/local/est/lib/) libest-dist/usr/local/est/bin/estserver -c ${TLS_SERVER_CERT} -k ${TLS_SERVER_KEY} -r estrealm --srp ${SRP_FILE} -v
 ```
+
+Verify that it works:
+```bash
+curl --cacert device-certificate-scripts/leshan-server-trust-store.pem -o cacerts.p7 https://localhost:8085/.well-known/est/cacerts
+openssl base64 -d -in cacerts.p7 | openssl pkcs7 -inform DER -outform PEM -print_certs -out cacerts.pem
+cat cacerts.pem
+```
+
+And it should give show one root CA certificate (Service Root CA) and one intermediate CA certificate (Devices CA).
+
+More or less example commands in http://www.testrfc7030.com/ can be executed on `localhost:8085`.
