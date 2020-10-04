@@ -4,6 +4,8 @@ In order to test out EST support there needs to be some test infra available.
 
 # Setting up EST service
 
+Please note that libest is not production quality solution for providing EST service. It is only suitable for testing out the protocol nothing more.
+
 ## Building libest
 
 Cisco's libest provides example implementation for EST server and for CoAP-EST.
@@ -101,9 +103,10 @@ cd ..
 
 ## Starting libest
 
-Contents of start.sh:
+Contents of start-libest.sh:
 ```bash
 #!/bin/bash
+set -eux
 
 export EST_TRUSTED_CERTS=device-certificate-scripts/leshan-server-trust-store.pem
 export EST_CACERTS_RESP=device-certificate-scripts/est-ca/cacerts.pem
