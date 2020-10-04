@@ -2,6 +2,8 @@
 
 In order to test out EST support there needs to be some test infra available.
 
+# Setting up EST service
+
 ## Building libest
 
 Cisco's libest provides example implementation for EST server and for CoAP-EST.
@@ -51,21 +53,41 @@ If you want to debug with `wireshark` set `SSLKEYLOGFILE` environment variable t
 
 CoAP server is also functional but that is not actually needed with Leshan as standard HTTPS EST should be used. CoAP server was used during implementation to verify that it is functionally equivalent vs. Leshan's CoAP-EST<->EST proxy.
 
+## Setting up test CA's
+
+Contents of setup-certificates.sh:
+```bash
+#!/bin/bash
+set -eux
+git clone -b leshan https://github.com/dachaac/device-certificate-scripts
+cd device-certificate-scripts
+cd manufacturer-ca
+./create-manufacturer-ca.sh
+cd ..
+cd service-ca
+./create-service-ca.sh
+cd ..
+./leshan-setup-certs.sh
+cd ..
+```
+
 ## Starting libest
 
 Contents of start.sh:
 ```bash
 #!/bin/bash
 
-export EST_TRUSTED_CERTS=/home/chaac/lwm2m/leshan-server-trust-store.pem
-export EST_CACERTS_RESP=/home/chaac/lwm2m/est-ca/cacerts.pem
-export EST_OPENSSL_CACONFIG=/home/chaac/lwm2m/est-ca/openssl.cnf
+export EST_TRUSTED_CERTS=device-certificate-scripts/leshan-server-trust-store.pem
+export EST_CACERTS_RESP=device-certificate-scripts/est-ca/cacerts.pem
+export EST_OPENSSL_CACONFIG=device-certificate-scripts/est-ca/openssl.cnf
 export EST_CSR_ATTR="MGwGBysGAQEBARYwIgYDiDcBMRsTGVBhcnNlIFNFVCBhcyAyLjk5OS4xIGRhdGEwJwYDiDcCMSAGA4g3AxMZUGFyc2UgU0VUIGFzIDIuOTk5LjIgZGF0YQYJKyQDAwIIAQELBglghkgBZQMEAgI="
 
-export TLS_SERVER_CERT=/home/chaac/lwm2m/leshan-server-bundle.crt
-export TLS_SERVER_KEY=/home/chaac/lwm2m/leshan-server-key.pem.nopassword
+export TLS_SERVER_CERT=device-certificate-scripts/leshan-server-bundle.crt
+export TLS_SERVER_KEY=device-certificate-scripts/leshan-server-key.pem.nopassword
 
-# export SSLKEYLOGFILE=./ssl-key.log
+export SRP_FILE=libest-dist/usr/local/est/etc/passwd.srpv
 
-LD_LIBRARY_PATH=$(realpath libest-dist/usr/local/est/lib/) libest-dist/usr/local/est/bin/estserver -c ${TLS_SERVER_CERT} -k ${TLS_SERVER_KEY} -r estrealm --srp llibest-dist/usr/local/est/etc/passwd.srpv -v
+# export SSLKEYLOGFILE=./libest-ssl-key.log
+
+LD_LIBRARY_PATH=$(realpath libest-dist/usr/local/est/lib/) libest-dist/usr/local/est/bin/estserver -c ${TLS_SERVER_CERT} -k ${TLS_SERVER_KEY} -r estrealm --srp ${SRP_FILE} -v
 ```
