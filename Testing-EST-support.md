@@ -1,0 +1,48 @@
+# Introduction
+
+In order to test out EST support there needs to be some test infra available.
+
+## Building libest
+
+Cisco's libest provides example implementation for EST server and for CoAP-EST.
+
+Cisco's has made some changes to libcoap making compiling it a bit awkward those are available now in git repo to make life a bit easier.
+
+```bash
+#!/bin/bash
+set -eux
+
+echo "* Checking out libcoap with Cisco's CoAP patches..."
+git clone -b cisco-v4.2.0-rc3 https://github.com/dachaac/libcoap.git
+
+echo "* Building libcoap with cisco's modifications enabled..."
+cd libcoap/
+./autogen.sh
+./configure --disable-documentation --with-openssl --with-cisco
+make
+make install DESTDIR=$(realpath ../libcoap-cisco-dist)
+cd ..
+
+echo "* Checking out libest with modifications for leshan testing..."
+git clone -b leshan https://github.com/dachaac/libest.git
+
+echo "* Building libest..."
+cd libest
+./configure --with-libcoap-dir=$(realpath ../libcoap-cisco-dist)/usr/local/ --disable-safec
+make
+make install DESTDIR=$(realpath ../libest-dist)
+cd ..
+echo "* Done"
+```
+
+After this build binaries can be found from `libest-dist` directory.
+
+To start `estserver` binary from `libest-dist` folder one can utilize `LD_LIBRARY_PATH` or install them in system somewhere where it can be found (change `DESTDIR` above and install as root).
+
+```bash
+LD_LIBRARY_PATH=$(realpath libest-dist/usr/local/est/lib/) libest-dist/usr/local/est/bin/estserver --help
+```
+
+If you want to debug with `wireshark` set `SSLKEYLOGFILE` environment variable to define SSL key log file and configure that in `wireshark`.
+
+CoAP server is also functional but that is not actually needed with Leshan as standard HTTPS EST should be used. CoAP server was used during implementation to verify that it is functionally equivalent vs. Leshan's CoAP-EST<->EST proxy.
