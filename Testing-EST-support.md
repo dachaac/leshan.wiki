@@ -134,3 +134,84 @@ cat cacerts.pem
 And it should give show one root CA certificate (Service Root CA) and one intermediate CA certificate (Devices CA).
 
 More or less example commands in http://www.testrfc7030.com/ can be executed on `localhost:8085`.
+
+# Starting Leshan
+
+## LWM2M Boostrap server
+
+start-leshan-bsserver.sh:
+```bash
+#!/bin/bash
+set -eux
+
+gnome-terminal --tab -t "Leshan bootstrap server" -- java \
+	-jar leshan-bsserver-demo-2.0.0-SNAPSHOT-jar-with-dependencies.jar \
+	--coapport 5683 \
+	--coapsport 5684 \
+	--webport 8080 \
+	-cert \
+	device-certificate-scripts/leshan-bsserver-bundle.crt \
+	-prik \
+	device-certificate-scripts/leshan-bsserver-key.pkcs8.nopassword \
+	-truststore \
+	file://$(realpath device-certificate-scripts/leshan-bsserver-trust-store.p12)#70617373776f7264# \
+	-est-server \
+	https://localhost:8085/.well-known/est/ \
+	-est-user \
+	estuser \
+	-est-pass \
+	estpwd \
+	-est-truststore \
+	file://$(realpath device-certificate-scripts/leshan-bsserver-trust-store.p12)#70617373776f7264#
+```
+
+## LWM2M server
+
+```bash
+#!/bin/bash
+set -eux
+
+gnome-terminal --tab -t "Leshan server" -- java \
+	-jar leshan-server-demo-2.0.0-SNAPSHOT-jar-with-dependencies.jar \
+	-lp \
+	55683 \
+	-slp \
+	55684 \
+	-wp \
+	9090 \
+	-ks \
+	device-certificate-scripts/leshan-server.p12 \
+	-kst \
+	pkcs12 \
+	-ksp \
+	password \
+	-ksa \
+	leshan-server \
+	-keypass \
+	password \
+	-truststore \
+	file://$(realpath device-certificate-scripts/leshan-server-trust-store.p12)#70617373776f7264#
+```
+
+## Start LWM2M Client
+
+```bash
+#!/bin/bash
+set -eux
+
+gnome-terminal --tab -t "Leshan client" -- java \
+	-jar leshan-client-demo-2.0.0-SNAPSHOT-jar-with-dependencies.jar \
+	-b \
+	-u \
+	localhost \
+	-scert \
+	device-certificate-scripts/leshan-bsserver.crt \
+	-n \
+	urn:dev:ops:32473-IoT_Device-K1234567 \
+	-ccert \
+	device-certificate-scripts/leshan-client-service-bundle.crt \
+	-cprik \
+	device-certificate-scripts/leshan-client-service.pkcs8.nopassword \
+	-truststore \
+	file://$(realpath device-certificate-scripts/leshan-client-trust-store.p12)#70617373776f7264#
+```
