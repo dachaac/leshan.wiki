@@ -214,6 +214,7 @@ With web browser go to address: http://0.0.0.0:8080/
 
 ## LWM2M server
 
+start-leshan-server.sh:
 ```bash
 #!/bin/bash
 set -eux
@@ -258,6 +259,7 @@ Go to *Security* section.
 
 ## Start LWM2M Client
 
+start-leshan-client.sh:
 ```bash
 #!/bin/bash
 set -eux
