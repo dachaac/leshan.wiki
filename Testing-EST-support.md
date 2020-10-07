@@ -12,6 +12,7 @@ Cisco's libest provides example implementation for EST server and for CoAP-EST.
 
 ### Simple setup for Leshan testing
 
+Contents of build-libest.sh:
 ```bash
 #!/bin/bash
 set -eux
@@ -36,6 +37,7 @@ cp libest/example/server/passwd.srpv libest-dist/usr/local/est/etc/
 
 Cisco's has made some changes to libcoap making compiling it a bit awkward those are available now in git repo to make life a bit easier.
 
+Contents of build-libest-with-coap.sh:
 ```bash
 #!/bin/bash
 set -eux
@@ -140,7 +142,7 @@ More or less example commands in http://www.testrfc7030.com/ can be executed on 
 
 ## Building leshan
 
-build-leshan.sh:
+Contents of build-leshan.sh:
 ```bash
 #!/bin/bash
 set -eux
@@ -163,7 +165,7 @@ echo "Done."
 
 ## LWM2M Boostrap server
 
-start-leshan-bsserver.sh:
+Contents of start-leshan-bsserver.sh:
 ```bash
 #!/bin/bash
 set -eux
@@ -214,7 +216,7 @@ With web browser go to address: http://0.0.0.0:8080/
 
 ## LWM2M server
 
-start-leshan-server.sh:
+Contents of start-leshan-server.sh:
 ```bash
 #!/bin/bash
 set -eux
@@ -259,7 +261,7 @@ Go to *Security* section.
 
 ## Start LWM2M Client
 
-start-leshan-client.sh:
+Contents of start-leshan-client.sh:
 ```bash
 #!/bin/bash
 set -eux
