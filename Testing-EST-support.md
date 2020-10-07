@@ -108,20 +108,21 @@ Contents of start-libest.sh:
 #!/bin/bash
 set -eux
 
-export EST_TRUSTED_CERTS=device-certificate-scripts/leshan-server-trust-store.pem
-export EST_CACERTS_RESP=device-certificate-scripts/est-ca/cacerts.pem
-export EST_OPENSSL_CACONFIG=device-certificate-scripts/est-ca/openssl.cnf
+export EST_TRUSTED_CERTS=../../device-certificate-scripts/leshan-server-trust-store.pem
+export EST_CACERTS_RESP=../../device-certificate-scripts/est-ca/cacerts.pem
+export EST_OPENSSL_CACONFIG=../../device-certificate-scripts/est-ca/openssl.cnf
 export EST_CSR_ATTR="MGwGBysGAQEBARYwIgYDiDcBMRsTGVBhcnNlIFNFVCBhcyAyLjk5OS4xIGRhdGEwJwYDiDcCMSAGA4g3AxMZUGFyc2UgU0VUIGFzIDIuOTk5LjIgZGF0YQYJKyQDAwIIAQELBglghkgBZQMEAgI="
 
-export TLS_SERVER_CERT=device-certificate-scripts/leshan-server-bundle.crt
-export TLS_SERVER_KEY=device-certificate-scripts/leshan-server-key.pem.nopassword
+export TLS_SERVER_CERT=../../device-certificate-scripts/leshan-server-bundle.crt
+export TLS_SERVER_KEY=../../device-certificate-scripts/leshan-server-key.pem.nopassword
 
-export SRP_FILE=libest-dist/usr/local/est/etc/passwd.srpv
+export SRP_FILE=../../libest-dist/usr/local/est/etc/passwd.srpv
 
 # export SSLKEYLOGFILE=./libest-ssl-key.log
 
 echo "Starting libest is on https://localhost:8085/ ..."
-LD_LIBRARY_PATH=$(realpath libest-dist/usr/local/est/lib/) libest-dist/usr/local/est/bin/estserver -c ${TLS_SERVER_CERT} -k ${TLS_SERVER_KEY} -r estrealm --srp ${SRP_FILE} -v
+cd device-certificate-scripts/est-ca
+LD_LIBRARY_PATH=$(realpath ../../libest-dist/usr/local/est/lib/) ../../libest-dist/usr/local/est/bin/estserver -c ${TLS_SERVER_CERT} -k ${TLS_SERVER_KEY} -r estrealm --srp ${SRP_FILE} -v
 ```
 
 Verify that it works:
@@ -165,6 +166,29 @@ gnome-terminal --tab -t "Leshan bootstrap server" -- java \
 	file://$(realpath device-certificate-scripts/leshan-bsserver-trust-store.p12)#70617373776f7264#
 ```
 
+## Configuring test client to LWM2M Boostrap server
+
+With web browser go to address: http://0.0.0.0:8080/
+
+- Click on "Add new client security configuration"
+- Enter:
+  - Client endpoint: urn:dev:ops:32473-IoT_Device-K1234567
+- On tab "LWM2M Server":
+- Enter:
+  - LWM2M Server URL: coaps://localhost:55684
+  - Security mode: X.509 Certificate with EST
+  - Server certificate:
+    - <copy contents of device-certificate-scripts/leshan-server.der.hex>
+  - Certificate usage: domain issued certificate
+- On tab "LWM2M Bootstrap Server":
+- Enter:
+  - Security mode: X.509 Certificate
+  - Client Certificate:
+    - <copy contents of device-certificate-scripts/leshan-client-initial-devurn.der.hex>
+  - Client private key:
+    - <copy contents of device-certificate-scripts/leshan-client-initial-devurn.pkcs8.hex>
+- Click on "Create"
+
 ## LWM2M server
 
 ```bash
@@ -175,8 +199,12 @@ gnome-terminal --tab -t "Leshan server" -- java \
 	-jar leshan-server-demo-2.0.0-SNAPSHOT-jar-with-dependencies.jar \
 	-lp \
 	55683 \
+	-lh \
+	localhost \
 	-slp \
 	55684 \
+	-slh \
+	localhost \
 	-wp \
 	9090 \
 	-ks \
@@ -192,6 +220,18 @@ gnome-terminal --tab -t "Leshan server" -- java \
 	-truststore \
 	file://$(realpath device-certificate-scripts/leshan-server-trust-store.p12)#70617373776f7264#
 ```
+
+## Configuring test client to LWM2M Server
+
+With web browser go to address: http://localhost:9090/
+
+Go to *Security* section.
+
+- Click on "Add new client security configuration"
+- Enter:
+  - Client endpoint: urn:dev:ops:32473-IoT_Device-K1234567
+  - Security mode: X.509 Certificate with EST
+- Click on "Create"
 
 ## Start LWM2M Client
 
@@ -209,9 +249,17 @@ gnome-terminal --tab -t "Leshan client" -- java \
 	-n \
 	urn:dev:ops:32473-IoT_Device-K1234567 \
 	-ccert \
-	device-certificate-scripts/leshan-client-service-bundle.crt \
+	device-certificate-scripts/leshan-client-initial-devurn-bundle.crt \
 	-cprik \
-	device-certificate-scripts/leshan-client-service.pkcs8.nopassword \
+	device-certificate-scripts/leshan-client-initial-devurn.pkcs8.nopassword \
 	-truststore \
 	file://$(realpath device-certificate-scripts/leshan-client-trust-store.p12)#70617373776f7264#
 ```
+
+If servers were configured before this point then client should go thru following sequence:
+- Connect to LWM2M Bootstrap server
+- Receive configuration from LWM2M Bootstrap server
+- Connect to CoAP-EST server in LWM2M Bootstrap server
+  - Which will proxy requests to libest service
+- Connect to LWM2M Server with new certificate from EST CA
+- In LWM2M Server's webui client should be listed in clients list
