@@ -138,6 +138,29 @@ More or less example commands in http://www.testrfc7030.com/ can be executed on 
 
 # Starting Leshan
 
+## Building leshan
+
+build-leshan.sh:
+```bash
+#!/bin/bash
+set -eux
+
+echo "* Checking out est-support branch for leshan..."
+git clone -b est-support https://github.com/dachaac/leshan.git
+
+echo "* Building leshan..."
+cd leshan
+mvn clean package
+cd ..
+
+echo "Making symlinks..."
+ln -sf leshan/leshan-bsserver-demo/target/leshan-bsserver-demo-2.0.0-SNAPSHOT-jar-with-dependencies.jar
+ln -sf leshan/leshan-server-demo/target/leshan-server-demo-2.0.0-SNAPSHOT-jar-with-dependencies.jar
+ln -sf leshan/leshan-client-demo/target/leshan-client-demo-2.0.0-SNAPSHOT-jar-with-dependencies.jar
+
+echo "Done."
+```
+
 ## LWM2M Boostrap server
 
 start-leshan-bsserver.sh:
