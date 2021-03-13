@@ -197,7 +197,7 @@ With web browser go to address: http://0.0.0.0:8080/
 
 - Click on "Add new client security configuration"
 - Enter:
-  - Client endpoint: urn:dev:ops:32473-IoT_Device-K1234567
+  - Client endpoint: urn:dev:ops:32473-IoTDevice-K1234567
 - On tab "LWM2M Server":
 - Enter:
   - LWM2M Server URL: coaps://localhost:55684
@@ -255,7 +255,7 @@ Go to *Security* section.
 
 - Click on "Add new client security configuration"
 - Enter:
-  - Client endpoint: urn:dev:ops:32473-IoT_Device-K1234567
+  - Client endpoint: urn:dev:ops:32473-IoTDevice-K1234567
   - Security mode: X.509 Certificate with EST
 - Click on "Create"
 
@@ -274,7 +274,7 @@ gnome-terminal --tab -t "Leshan client" -- java \
 	-scert \
 	device-certificate-scripts/leshan-bsserver.crt \
 	-n \
-	urn:dev:ops:32473-IoT_Device-K1234567 \
+	urn:dev:ops:32473-IoTDevice-K1234567 \
 	-ccert \
 	device-certificate-scripts/leshan-client-initial-devurn-bundle.crt \
 	-cprik \
