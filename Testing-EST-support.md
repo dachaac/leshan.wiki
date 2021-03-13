@@ -290,3 +290,38 @@ If servers were configured before this point then client should go thru followin
   - Which will proxy requests to libest service
 - Connect to LWM2M Server with new certificate from EST CA
 - In LWM2M Server's webui client should be listed in clients list
+
+# Testing IEEE Secure Device Identity support
+
+IEEE Secure Device Identity support requires that organization does possesses Enteprise ID.
+
+Enteprise ID is used to form endpoint name matcher:
+`urn:dev:ops:<Enterprise ID>-<CN>-<SerialNumber>`
+
+Client is expected to use same endpoint name form when connecting to the LWM2M bootstrap server and to LWM2M server.
+
+Example scripts above changes only in a way that instead of using devurn of certificates IDevID will be used.
+
+For launching client with IDevID:
+```
+#!/bin/bash
+set -eux
+
+gnome-terminal --tab -t "Leshan client" -- java \
+	-jar leshan-client-demo-2.0.0-SNAPSHOT-jar-with-dependencies.jar \
+	-b \
+	-u \
+	localhost \
+	-scert \
+	device-certificate-scripts/leshan-bsserver.crt \
+	-n \
+	urn:dev:ops:32473-IoTDevice-K1234567 \
+	-ccert \
+	device-certificate-scripts/leshan-client-initial-IDevID-bundle.crt \
+	-cprik \
+	device-certificate-scripts/leshan-client-initial-IDevID.pkcs8.nopassword \
+	-truststore \
+	file://$(realpath device-certificate-scripts/leshan-client-trust-store.p12)#70617373776f7264#
+```
+
+When configuring client security settings in web UI same endpoint name is used as in examples.
