@@ -303,7 +303,7 @@ Client is expected to use same endpoint name form when connecting to the LWM2M b
 Example scripts above changes only in a way that instead of using devurn of certificates IDevID will be used.
 
 For launching client with IDevID:
-```
+```bash
 #!/bin/bash
 set -eux
 
